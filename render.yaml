@@ -1,3 +1,4 @@
+
 services:
   - type: web
     name: orbit-supplier-hub
@@ -8,15 +9,21 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
+
       - key: SECRET_KEY
         generateValue: true
-      - key: DEBUG
-        value: "False"
+
       - key: DATABASE_URL
         sync: false
+
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
+
+      - key: SUPPLIER_DB_SCHEMA
+        value: "supplier_portal"
+
       - key: CREDENTIAL_ENCRYPTION_KEY
         sync: false
+
       - key: ORBIT_SYNC_TOKEN
         sync: false
