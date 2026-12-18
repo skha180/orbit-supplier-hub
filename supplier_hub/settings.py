@@ -15,9 +15,8 @@ SECRET_KEY = os.environ.get(
     "django-insecure-local-development-only-key"
 )
 
-# Local machine: DEBUG defaults to True without requiring a .env file.
-# Render: RENDER_EXTERNAL_HOSTNAME is supplied automatically, so DEBUG defaults to False.
 RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+
 DEBUG_ENV = os.environ.get("DEBUG")
 if DEBUG_ENV is None:
     DEBUG = not bool(RENDER_HOST)
@@ -34,12 +33,16 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# CSRF trusted origins
+# --------------------------------------------------
+# CSRF
+# --------------------------------------------------
+
 CSRF_TRUSTED_ORIGINS = []
+
 for host in ALLOWED_HOSTS:
     if host in ("localhost", "127.0.0.1", "0.0.0.0"):
         continue
-    # Django accepts wildcard CSRF origins in this format.
+
     if host.startswith("."):
         CSRF_TRUSTED_ORIGINS.append(f"https://*{host}")
     else:
@@ -108,17 +111,32 @@ WSGI_APPLICATION = "supplier_hub.wsgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
+SUPPLIER_DB_SCHEMA = os.environ.get(
+    "SUPPLIER_DB_SCHEMA",
+    "supplier_portal"
+)
+
+# Only allow a simple PostgreSQL schema identifier.
+if not SUPPLIER_DB_SCHEMA.replace("_", "").isalnum():
+    raise ValueError("Invalid supplier database schema name.")
+
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
-            # Neon requires SSL even when connecting from local development.
             ssl_require=True,
         )
     }
+
+    # Keep supplier portal tables separate from ORBIT's public schema.
+    DATABASES["default"].setdefault("OPTIONS", {})
+    DATABASES["default"]["OPTIONS"]["options"] = (
+        f"-c search_path={SUPPLIER_DB_SCHEMA}"
+    )
+
 else:
-    # Local development fallback
+    # Local development fallback.
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -193,17 +211,14 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 # --------------------------------------------------
-# HTTPS CONFIGURATION
+# HTTPS
 # --------------------------------------------------
 
 if DEBUG:
-    # Local HTTP development
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
     CSRF_COOKIE_SECURE = False
-
 else:
-    # Render production HTTPS
     SECURE_PROXY_SSL_HEADER = (
         "HTTP_X_FORWARDED_PROTO",
         "https",
