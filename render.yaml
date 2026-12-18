@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: orbit-supplier-hub
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn supplier_hub.wsgi:application"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        sync: false
+      - key: ORBIT_SYNC_TOKEN
+        sync: false

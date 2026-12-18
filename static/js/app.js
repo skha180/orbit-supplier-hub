@@ -1,0 +1,1 @@
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);const old=b.textContent;b.textContent="Copied ✓";setTimeout(()=>b.textContent=old,1600)}catch{prompt("Copy referral link:",b.dataset.copy)}});

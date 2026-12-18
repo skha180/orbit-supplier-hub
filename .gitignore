@@ -1,0 +1,29 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Database
+*.sqlite3
+*.db
+
+# Django generated files
+staticfiles/
+media/
+
+# Logs
+*.log
+
+# Editors
+.vscode/
+.idea/
